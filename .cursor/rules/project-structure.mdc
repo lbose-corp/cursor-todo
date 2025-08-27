@@ -1,0 +1,59 @@
+---
+alwaysApply: true
+description: プロジェクト構造とファイル組織に関するガイドライン
+---
+
+# プロジェクト構造ガイド
+
+このプロジェクトはNext.js 15とReact 19を使用したTodoアプリケーションです。
+
+## 主要なエントリーポイント
+
+- メインページ: [page.tsx](mdc:apps/src/app/page.tsx) - アプリケーションのホームページ
+- レイアウト設定: [layout.tsx](mdc:apps/src/app/layout.tsx) - グローバルレイアウト
+- ダッシュボードレイアウト: [DashboardLayout.tsx](mdc:apps/src/components/layout/DashboardLayout.tsx)
+
+## ディレクトリ構造
+
+```
+apps/
+├── src/
+│   ├── app/                 # Next.js App Router
+│   │   ├── page.tsx        # メインページ
+│   │   ├── layout.tsx      # ルートレイアウト
+│   │   └── globals.css     # グローバルスタイル
+│   ├── components/         # React コンポーネント
+│   │   └── layout/         # レイアウト関連コンポーネント
+│   ├── api/               # API層
+│   │   ├── repositories/   # Repositoryパターン（データアクセス層）
+│   │   └── services/       # ビジネスロジック層
+│   ├── hooks/             # カスタムフック
+│   ├── lib/               # ユーティリティとヘルパー
+│   ├── types/             # TypeScript型定義
+│   └── utils/             # ユーティリティ関数
+└── public/                # 静的ファイル
+```
+
+## 設定ファイル
+
+- TypeScript設定: [tsconfig.json](mdc:apps/tsconfig.json)
+- TailwindCSS設定: [tailwind.config.ts](mdc:apps/tailwind.config.ts)
+- Next.js設定: [next.config.js](mdc:apps/next.config.js)
+- パッケージ管理: [package.json](mdc:apps/package.json)
+
+## 型定義
+
+共通の型定義は [common.ts](mdc:apps/src/types/common.ts) に集約されています。
+
+## データ管理
+
+### API層の構成
+
+- **Repository層**: データアクセスの抽象化（API呼び出し、ローカルストレージ）
+- **Service層**: ビジネスロジックの実装
+- **ローカルストレージ**: クライアントサイドでのデータ永続化に使用
+
+### データフロー
+
+1. コンポーネント → Service層 → Repository層 → データソース（API/LocalStorage）
+2. Repository層でデータソースを抽象化し、テスト可能性を向上

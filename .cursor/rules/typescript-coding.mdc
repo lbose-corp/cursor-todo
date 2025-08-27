@@ -1,0 +1,94 @@
+---
+globs: *.ts,*.tsx
+description: TypeScript開発のベストプラクティス
+---
+
+# TypeScript コーディング規約
+
+## 基本原則
+
+- **厳密な型付け**: `strict: true` を維持し、`any` の使用を避ける
+- **明示的な型定義**: 戻り値の型を明示的に定義する
+- **インターフェース優先**: オブジェクトの形状定義にはinterfaceを使用
+
+## 型定義の配置
+
+- 共通型定義: [common.ts](mdc:apps/src/types/common.ts) に集約
+- コンポーネント固有の型: 同ファイル内で定義
+- 複雑な型: 専用の型定義ファイルを作成
+
+## 命名規則
+
+```typescript
+// インターフェース: PascalCase
+interface User {
+  id: string;
+  name: string;
+}
+
+// 型エイリアス: PascalCase
+type TaskStatus = 'Not Started' | 'In Progress' | 'Completed';
+
+// 関数: camelCase
+const getCurrentDate = () => { ... };
+
+// コンポーネント: PascalCase
+export default function DashboardLayout() { ... }
+```
+
+## パス解決
+
+tsconfig.jsonで定義されたパスエイリアスを使用:
+
+```typescript
+// Good
+import { User } from '@/types/common';
+import { DashboardLayout } from '@/components/layout';
+
+// Avoid
+import { User } from '../../types/common';
+```
+
+## プロップス定義
+
+コンポーネントのプロップスは必ずインターフェースで定義:
+
+```typescript
+interface DashboardLayoutProps {
+  children: React.ReactNode;
+  user: User;
+}
+
+export default function DashboardLayout({ children, user }: DashboardLayoutProps) {
+  // ...
+}
+```
+
+## 実装後の必須検証
+
+**TypeScriptファイルの実装完了後は必ず以下を実行:**
+
+### 1. 型チェック
+```bash
+npm run type-check
+# または
+npx tsc --noEmit
+```
+
+### 2. ESLint実行
+```bash
+npm run lint
+# または
+npx eslint . --ext .ts,.tsx
+```
+
+### 3. エラー修正後の再検証
+```bash
+# 自動修正
+npm run lint -- --fix
+
+# 再度型チェック
+npm run type-check
+```
+
+**合格基準**: TypeScriptエラー 0件、ESLintエラー 0件

@@ -1,0 +1,46 @@
+{
+  "name": "@apps/nextjs-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "dev:turbo": "next dev --turbo",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "tsc": "tsc --noEmit",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
+  },
+  "dependencies": {
+    "next": "^15.4.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.28.3",
+    "@babel/preset-env": "^7.28.3",
+    "@babel/preset-react": "^7.27.1",
+    "@babel/preset-typescript": "^7.27.1",
+    "@storybook/addon-a11y": "^8.6.14",
+    "@storybook/addon-essentials": "^8.6.14",
+    "@storybook/nextjs": "^8.6.14",
+    "@storybook/react-webpack5": "^8.6.14",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "babel-loader": "^10.0.0",
+    "css-loader": "^7.1.2",
+    "eslint": "^9.15.0",
+    "eslint-config-next": "^15.4.4",
+    "eslint-plugin-storybook": "^0.10.2",
+    "postcss": "^8.4.49",
+    "postcss-loader": "^8.1.1",
+    "storybook": "^8.6.14",
+    "style-loader": "^4.0.0",
+    "tailwindcss": "^3.4.15",
+    "ts-loader": "^9.5.4",
+    "typescript": "^5.7.2"
+  }
+}

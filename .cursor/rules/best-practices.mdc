@@ -1,0 +1,254 @@
+---
+alwaysApply: true
+description: 開発全般のベストプラクティス
+---
+
+# 開発ベストプラクティス
+
+## コードの品質
+
+### 1. 実装後の必須検証
+
+**すべてのコード実装完了後は必ず以下を実行:**
+
+```bash
+# 1. TypeScript型チェック
+npm run type-check
+
+# 2. ESLint実行
+npm run lint
+
+# 3. 自動修正（推奨）
+npm run lint -- --fix
+```
+
+**合格基準**: 
+- TypeScriptエラー: **0件**
+- ESLintエラー: **0件**
+- 警告: **可能な限り0件**
+
+### 2. 可読性の向上
+
+```typescript
+// Good - 明確な命名
+const getCurrentDate = () => {
+  const now = new Date();
+  return now.toLocaleDateString('en-US', {
+    day: '2-digit',
+    month: '2-digit', 
+    year: 'numeric'
+  });
+};
+
+// Bad - 不明確な命名
+const getD = () => new Date().toLocaleDateString();
+```
+
+### 3. 関数の単一責任
+
+```typescript
+// Good - 単一の責任
+const handleMenuClick = (menuId: string) => {
+  if (menuId === 'logout') {
+    handleLogout();
+    return;
+  }
+  setActiveMenuItem(menuId);
+};
+
+const handleLogout = () => {
+  // ログアウト専用の処理
+  console.log('Logout clicked');
+};
+```
+
+### 4. エラーハンドリング
+
+```typescript
+// Good - 適切なエラーハンドリング
+const fetchUserData = async (userId: string) => {
+  try {
+    const response = await fetch(`/api/users/${userId}`);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch user: ${response.status}`);
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('Error fetching user data:', error);
+    throw error;
+  }
+};
+```
+
+## パフォーマンス
+
+### 1. 不要な再レンダリングを避ける
+
+```typescript
+// useCallback でイベントハンドラーをメモ化
+const handleSearchChange = useCallback((query: string) => {
+  setSearchQuery(query);
+  // 検索処理
+}, []);
+
+// useMemo で重い計算をメモ化
+const expensiveValue = useMemo(() => {
+  return heavyCalculation(data);
+}, [data]);
+```
+
+### 2. 条件付きレンダリング
+
+```typescript
+// Good - 早期リターン
+if (!user) {
+  return <LoadingSpinner />;
+}
+
+// Good - 三項演算子
+{isLoading ? <LoadingSpinner /> : <Content />}
+```
+
+## セキュリティ
+
+### 1. ユーザー入力のサニタイズ
+
+```typescript
+// 常にユーザー入力を検証
+const validateEmail = (email: string): boolean => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+};
+```
+
+### 2. 機密情報の保護
+
+```typescript
+// 環境変数を使用
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+// クライアントサイドでは機密情報を避ける
+// サーバーサイドで処理する
+```
+
+## アクセシビリティ
+
+### 1. セマンティックHTML
+
+```typescript
+// Good - 適切なHTML要素
+<button onClick={handleClick}>
+  Submit
+</button>
+
+<nav>
+  <ul>
+    <li><a href="/dashboard">Dashboard</a></li>
+  </ul>
+</nav>
+```
+
+### 2. ARIA属性
+
+```typescript
+<button 
+  aria-label="Close dialog"
+  onClick={handleClose}
+>
+  ×
+</button>
+
+<div role="alert" aria-live="polite">
+  {errorMessage}
+</div>
+```
+
+## データ管理
+
+### 1. Repository パターンの使用
+
+```typescript
+// データアクセスを抽象化
+interface TaskRepository {
+  getTasks(): Promise<Task[]>;
+  createTask(task: Omit<Task, 'id'>): Promise<Task>;
+}
+
+// 実装を切り替え可能
+const repository = isDevelopment 
+  ? new LocalStorageTaskRepository()
+  : new ApiTaskRepository();
+```
+
+### 2. ローカルストレージの活用
+
+```typescript
+// 型安全なローカルストレージ
+class TypedStorage<T> {
+  constructor(private key: string) {}
+  
+  get(): T | null {
+    try {
+      const item = localStorage.getItem(this.key);
+      return item ? JSON.parse(item) : null;
+    } catch {
+      return null;
+    }
+  }
+  
+  set(value: T): void {
+    localStorage.setItem(this.key, JSON.stringify(value));
+  }
+}
+```
+
+### 3. オフライン対応
+
+```typescript
+// ネットワーク状態の監視
+const useOfflineSync = () => {
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  return isOnline;
+};
+```
+
+## 国際化 (i18n)
+
+### 日本語コメント
+
+```typescript
+// 日本語でのコメントを推奨
+// ユーザーデータを取得する関数
+const fetchUserData = async () => {
+  // APIからデータを取得
+  const response = await fetch('/api/user');
+  return response.json();
+};
+```
+
+### 日付のローカライゼーション
+
+```typescript
+// 日本の日付形式
+const formatDate = (date: Date) => {
+  return date.toLocaleDateString('ja-JP', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+};
+```

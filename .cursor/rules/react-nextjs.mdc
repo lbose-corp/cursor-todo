@@ -1,0 +1,85 @@
+---
+globs: *.tsx,*.jsx
+description: React 19とNext.js 15の開発ガイドライン
+---
+
+# React & Next.js 開発ガイドライン
+
+## Next.js App Router
+
+このプロジェクトはNext.js 15のApp Routerを使用しています。
+
+### ファイル構造
+
+- `app/page.tsx` - ページコンポーネント
+- `app/layout.tsx` - レイアウトコンポーネント
+- `app/globals.css` - グローバルスタイル
+
+## React 19 の特徴
+
+### Client Components
+
+```typescript
+'use client';
+
+import React from 'react';
+// クライアントサイドでのみ実行されるコンポーネント
+```
+
+### Server Components (デフォルト)
+
+```typescript
+// 'use client' ディレクティブなし
+// サーバーサイドで実行されるコンポーネント
+```
+
+## コンポーネント開発原則
+
+### 1. 関数コンポーネント優先
+
+```typescript
+// Good
+export default function MyComponent() {
+  return <div>...</div>;
+}
+
+// Avoid class components unless necessary
+```
+
+### 2. プロップスの型安全性
+
+```typescript
+interface ComponentProps {
+  title: string;
+  isActive?: boolean;
+  onClick: () => void;
+}
+
+export default function MyComponent({ title, isActive = false, onClick }: ComponentProps) {
+  // ...
+}
+```
+
+### 3. Hooks の使用
+
+- `useState` - ローカル状態管理
+- `useEffect` - 副作用処理
+- カスタムフックで共通ロジックを抽出
+
+### 4. イベントハンドラー
+
+```typescript
+const handleClick = () => {
+  // イベント処理
+};
+
+const handleInputChange = (value: string) => {
+  // 入力値の処理
+};
+```
+
+## パフォーマンス最適化
+
+- 必要な場合のみ`React.memo`を使用
+- 大きなリストには仮想化を検討
+- 画像最適化にNext.js Imageコンポーネントを使用

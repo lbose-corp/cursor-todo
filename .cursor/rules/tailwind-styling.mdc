@@ -1,0 +1,148 @@
+---
+globs: *.tsx,*.jsx,*.css
+description: TailwindCSSのスタイリング規約
+---
+
+# TailwindCSS スタイリングガイドライン
+
+## 基本原則
+
+### 1. ユーティリティファースト
+
+TailwindCSSのユーティリティクラスを優先的に使用:
+
+```typescript
+// Good
+<div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+  <h3 className="text-lg font-semibold text-gray-900">Title</h3>
+</div>
+
+// Avoid inline styles
+<div style={{ backgroundColor: 'white', padding: '24px' }}>
+```
+
+### 2. レスポンシブデザイン
+
+モバイルファーストアプローチを採用:
+
+```typescript
+<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  {/* モバイル: 1列、デスクトップ: 3列 */}
+</div>
+```
+
+## カラーパレット
+
+### グレースケール
+
+- `text-gray-900` - メインテキスト
+- `text-gray-600` - セカンダリテキスト  
+- `text-gray-500` - プレースホルダー
+- `bg-gray-50` - 背景色
+- `border-gray-200` - ボーダー
+
+### アクセントカラー
+
+- `text-red-500`, `bg-red-100` - エラー・警告
+- `text-blue-500`, `bg-blue-100` - 情報・プライマリアクション
+- `text-green-500`, `bg-green-100` - 成功・完了状態
+
+## レイアウトパターン
+
+### カード型レイアウト
+
+```typescript
+<div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+  <div className="flex items-center justify-between mb-6">
+    <h3 className="text-lg font-semibold text-gray-900">Card Title</h3>
+    <button className="text-red-500 hover:text-red-600 text-sm font-medium">
+      Action
+    </button>
+  </div>
+  {/* カードコンテンツ */}
+</div>
+```
+
+### フレックスレイアウト
+
+```typescript
+// 水平方向の配置
+<div className="flex items-center justify-between">
+  <div className="flex items-center space-x-2">
+    {/* 左側のコンテンツ */}
+  </div>
+  <div>
+    {/* 右側のコンテンツ */}
+  </div>
+</div>
+```
+
+### グリッドレイアウト
+
+```typescript
+<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div className="lg:col-span-2">
+    {/* メインコンテンツ */}
+  </div>
+  <div>
+    {/* サイドバー */}
+  </div>
+</div>
+```
+
+## インタラクション
+
+### ホバー効果
+
+```typescript
+<button className="text-red-500 hover:text-red-600 transition-colors">
+  Button
+</button>
+
+<div className="bg-white hover:bg-gray-50 transition-colors">
+  Hoverable Card
+</div>
+```
+
+### フォーカス状態
+
+```typescript
+<input className="border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
+```
+
+## スペーシング
+
+### 一貫したスペーシング
+
+- `p-6` - カード内のパディング
+- `space-y-6` - 垂直方向のスペース
+- `space-x-2` - 水平方向のスペース
+- `gap-6` - グリッドのギャップ
+
+### マージンとパディング
+
+```typescript
+// 外側の余白
+<div className="p-8">          {/* 全方向 */}
+<div className="px-6 py-4">    {/* 水平・垂直別々 */}
+
+// 内側の余白  
+<div className="space-y-4">    {/* 子要素間の垂直スペース */}
+<div className="space-x-2">    {/* 子要素間の水平スペース */}
+```
+
+## アイコンとテキスト
+
+### アイコンサイズ
+
+```typescript
+<div className="w-6 h-6 bg-red-100 rounded flex items-center justify-center">
+  <span className="text-red-600 text-sm">📋</span>
+</div>
+```
+
+### テキストサイズ
+
+- `text-lg font-semibold` - セクションタイトル
+- `text-sm` - キャプション・補助テキスト
+- `text-xs` - バッジ・ラベル

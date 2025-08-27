@@ -1,0 +1,299 @@
+---
+globs: src/api/**/*.ts,src/hooks/**/*.ts
+description: API層とデータ管理のベストプラクティス
+---
+
+# API層とデータ管理ガイドライン
+
+## アーキテクチャ概要
+
+### レイヤー構成
+
+```
+コンポーネント
+    ↓
+カスタムフック (hooks/)
+    ↓
+サービス層 (api/services/)
+    ↓
+リポジトリ層 (api/repositories/)
+    ↓
+データソース (API/LocalStorage)
+```
+
+## Repository層の実装
+
+### 基本構造
+
+```typescript
+// api/repositories/taskRepository.ts
+export interface TaskRepository {
+  getTasks(): Promise<Task[]>;
+  getTask(id: string): Promise<Task | null>;
+  createTask(task: Omit<Task, 'id' | 'createdAt'>): Promise<Task>;
+  updateTask(id: string, updates: Partial<Task>): Promise<Task>;
+  deleteTask(id: string): Promise<void>;
+}
+
+// LocalStorage実装
+export class LocalStorageTaskRepository implements TaskRepository {
+  private readonly STORAGE_KEY = 'todo-tasks';
+
+  async getTasks(): Promise<Task[]> {
+    const stored = localStorage.getItem(this.STORAGE_KEY);
+    return stored ? JSON.parse(stored) : [];
+  }
+
+  async createTask(taskData: Omit<Task, 'id' | 'createdAt'>): Promise<Task> {
+    const tasks = await this.getTasks();
+    const newTask: Task = {
+      ...taskData,
+      id: crypto.randomUUID(),
+      createdAt: new Date().toISOString()
+    };
+    
+    tasks.push(newTask);
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(tasks));
+    return newTask;
+  }
+
+  // その他のメソッド実装...
+}
+```
+
+### API実装
+
+```typescript
+// api/repositories/apiTaskRepository.ts
+export class ApiTaskRepository implements TaskRepository {
+  private readonly baseURL = process.env.NEXT_PUBLIC_API_URL || '/api';
+
+  async getTasks(): Promise<Task[]> {
+    try {
+      const response = await fetch(`${this.baseURL}/tasks`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return await response.json();
+    } catch (error) {
+      console.error('Failed to fetch tasks:', error);
+      throw error;
+    }
+  }
+
+  async createTask(taskData: Omit<Task, 'id' | 'createdAt'>): Promise<Task> {
+    try {
+      const response = await fetch(`${this.baseURL}/tasks`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(taskData),
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      return await response.json();
+    } catch (error) {
+      console.error('Failed to create task:', error);
+      throw error;
+    }
+  }
+
+  // その他のメソッド実装...
+}
+```
+
+## Service層の実装
+
+```typescript
+// api/services/taskService.ts
+export class TaskService {
+  constructor(private repository: TaskRepository) {}
+
+  async getAllTasks(): Promise<Task[]> {
+    return await this.repository.getTasks();
+  }
+
+  async createTask(taskData: {
+    title: string;
+    description: string;
+    priority: Priority;
+  }): Promise<Task> {
+    // ビジネスロジックの実装
+    if (!taskData.title.trim()) {
+      throw new Error('Task title is required');
+    }
+
+    const newTask = await this.repository.createTask({
+      ...taskData,
+      status: 'Not Started',
+      date: new Date().toLocaleDateString(),
+    });
+
+    return newTask;
+  }
+
+  async getTaskStatistics(): Promise<TaskStatistics> {
+    const tasks = await this.repository.getTasks();
+    
+    return {
+      total: tasks.length,
+      completed: tasks.filter(t => t.status === 'Completed').length,
+      inProgress: tasks.filter(t => t.status === 'In Progress').length,
+      notStarted: tasks.filter(t => t.status === 'Not Started').length,
+    };
+  }
+
+  // その他のビジネスロジック...
+}
+```
+
+## カスタムフック
+
+```typescript
+// hooks/useTasks.ts
+export function useTasks() {
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Repository の選択（環境に応じて）
+  const repository = useMemo(() => {
+    return process.env.NODE_ENV === 'development' 
+      ? new LocalStorageTaskRepository()
+      : new ApiTaskRepository();
+  }, []);
+
+  const taskService = useMemo(() => {
+    return new TaskService(repository);
+  }, [repository]);
+
+  const fetchTasks = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const fetchedTasks = await taskService.getAllTasks();
+      setTasks(fetchedTasks);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown error');
+    } finally {
+      setLoading(false);
+    }
+  }, [taskService]);
+
+  const createTask = useCallback(async (taskData: {
+    title: string;
+    description: string;
+    priority: Priority;
+  }) => {
+    try {
+      setLoading(true);
+      const newTask = await taskService.createTask(taskData);
+      setTasks(prev => [...prev, newTask]);
+      return newTask;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown error');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [taskService]);
+
+  useEffect(() => {
+    fetchTasks();
+  }, [fetchTasks]);
+
+  return {
+    tasks,
+    loading,
+    error,
+    createTask,
+    refetch: fetchTasks,
+  };
+}
+```
+
+## ローカルストレージのベストプラクティス
+
+### 1. 型安全なストレージユーティリティ
+
+```typescript
+// utils/storage.ts
+export class TypedStorage<T> {
+  constructor(private key: string) {}
+
+  get(): T | null {
+    try {
+      const item = localStorage.getItem(this.key);
+      return item ? JSON.parse(item) : null;
+    } catch (error) {
+      console.error(`Failed to get ${this.key} from localStorage:`, error);
+      return null;
+    }
+  }
+
+  set(value: T): void {
+    try {
+      localStorage.setItem(this.key, JSON.stringify(value));
+    } catch (error) {
+      console.error(`Failed to set ${this.key} to localStorage:`, error);
+    }
+  }
+
+  remove(): void {
+    try {
+      localStorage.removeItem(this.key);
+    } catch (error) {
+      console.error(`Failed to remove ${this.key} from localStorage:`, error);
+    }
+  }
+}
+
+// 使用例
+const taskStorage = new TypedStorage<Task[]>('todo-tasks');
+```
+
+### 2. エラーハンドリング
+
+```typescript
+// ローカルストレージが利用できない場合の対処
+export const isStorageAvailable = (): boolean => {
+  try {
+    const test = '__storage_test__';
+    localStorage.setItem(test, test);
+    localStorage.removeItem(test);
+    return true;
+  } catch {
+    return false;
+  }
+};
+```
+
+## データの同期戦略
+
+### オフライン対応
+
+```typescript
+// hooks/useOfflineSync.ts
+export function useOfflineSync() {
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  return { isOnline };
+}
+```

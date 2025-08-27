@@ -1,0 +1,134 @@
+---
+globs: *.tsx,*.jsx
+description: コンポーネント開発のベストプラクティス
+---
+
+# コンポーネント開発ガイドライン
+
+## ファイル構成
+
+### レイアウトコンポーネント
+
+レイアウト関連のコンポーネントは `components/layout/` に配置:
+
+- [DashboardLayout.tsx](mdc:apps/src/components/layout/DashboardLayout.tsx) - メインレイアウト
+- [Header.tsx](mdc:apps/src/components/layout/Header.tsx) - ヘッダーコンポーネント  
+- [Sidebar.tsx](mdc:apps/src/components/layout/Sidebar.tsx) - サイドバーコンポーネント
+- [index.ts](mdc:apps/src/components/layout/index.ts) - エクスポート管理
+
+## コンポーネント設計原則
+
+### 1. 単一責任の原則
+
+各コンポーネントは一つの明確な責任を持つ:
+
+```typescript
+// Good - 単一の責任
+function TaskItem({ task, onComplete }: TaskItemProps) {
+  return (
+    <div className="task-item">
+      <span>{task.title}</span>
+      <button onClick={() => onComplete(task.id)}>Complete</button>
+    </div>
+  );
+}
+```
+
+### 2. プロップスの設計
+
+```typescript
+interface ComponentProps {
+  // 必須プロップス
+  title: string;
+  user: User;
+  
+  // オプションプロップス（デフォルト値を提供）
+  isVisible?: boolean;
+  className?: string;
+  
+  // イベントハンドラー
+  onClick: () => void;
+  onSubmit: (data: FormData) => void;
+}
+```
+
+### 3. 状態管理
+
+```typescript
+function MyComponent() {
+  // ローカル状態
+  const [activeMenuItem, setActiveMenuItem] = useState('dashboard');
+  const [searchQuery, setSearchQuery] = useState('');
+  
+  // 副作用
+  useEffect(() => {
+    // 初期化処理
+  }, []);
+  
+  return (
+    // JSX
+  );
+}
+```
+
+### 4. イベントハンドラーの命名
+
+```typescript
+const handleMenuClick = (menuId: string) => {
+  // メニュークリック処理
+};
+
+const handleSearchChange = (query: string) => {
+  // 検索処理
+};
+
+const handleNotificationClick = () => {
+  // 通知クリック処理
+};
+```
+
+## 再利用可能性
+
+### コンポーネントの合成
+
+```typescript
+// 基本コンポーネント
+function Button({ children, onClick, variant = 'primary' }: ButtonProps) {
+  return (
+    <button 
+      className={`btn btn-${variant}`}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
+// 合成コンポーネント
+function SubmitButton({ onSubmit }: SubmitButtonProps) {
+  return (
+    <Button variant="primary" onClick={onSubmit}>
+      Submit
+    </Button>
+  );
+}
+```
+
+### Props の分離
+
+```typescript
+// UI関連のprops
+interface UIProps {
+  className?: string;
+  isLoading?: boolean;
+}
+
+// ビジネスロジック関連のprops
+interface BusinessProps {
+  user: User;
+  onUserUpdate: (user: User) => void;
+}
+
+// 合成
+interface ComponentProps extends UIProps, BusinessProps {}
+```

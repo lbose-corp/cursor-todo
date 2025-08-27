@@ -1,0 +1,12 @@
+{
+  "extends": [
+    "next/core-web-vitals",
+    "next/typescript",
+    "plugin:storybook/recommended"
+  ],
+  "rules": {
+    // Next.js 15 と React 19 に対応した推奨ルール
+    "@next/next/no-img-element": "error",
+    "react/no-unescaped-entities": "error"
+  }
+}
