@@ -12,7 +12,7 @@ description: コード実装後の必須検証ルール
 ### 1. TypeScript型チェック
 
 ```bash
-npm run type-check
+npm run tsc
 # または
 npx tsc --noEmit
 ```
@@ -48,7 +48,7 @@ npx eslint . --ext .ts,.tsx,.js,.jsx --fix
 ### 開発時の検証手順
 
 1. **コード実装完了**
-2. **型チェック実行** → `npm run type-check`
+2. **型チェック実行** → `npm run tsc`
 3. **Lint実行** → `npm run lint`
 4. **エラー修正** → 必要に応じて修正
 5. **再検証** → エラーがなくなるまで繰り返し
@@ -60,7 +60,7 @@ npx eslint . --ext .ts,.tsx,.js,.jsx --fix
 # package.jsonのscriptsに追加推奨
 {
   "scripts": {
-    "validate": "npm run type-check && npm run lint",
+    "validate": "npm run tsc && npm run lint",
     "pre-commit": "npm run validate"
   }
 }
@@ -144,7 +144,7 @@ npm install --save-dev husky lint-staged
   },
   "husky": {
     "hooks": {
-      "pre-commit": "lint-staged && npm run type-check"
+      "pre-commit": "lint-staged && npm run tsc"
     }
   }
 }

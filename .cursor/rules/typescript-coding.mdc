@@ -70,7 +70,7 @@ export default function DashboardLayout({ children, user }: DashboardLayoutProps
 
 ### 1. 型チェック
 ```bash
-npm run type-check
+npm run tsc
 # または
 npx tsc --noEmit
 ```
@@ -88,7 +88,7 @@ npx eslint . --ext .ts,.tsx
 npm run lint -- --fix
 
 # 再度型チェック
-npm run type-check
+npm run tsc
 ```
 
 **合格基準**: TypeScriptエラー 0件、ESLintエラー 0件

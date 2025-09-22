@@ -45,7 +45,7 @@ pnpm dev
 - `npm run build` - 本番用にアプリケーションをビルド
 - `npm run start` - 本番サーバーを起動
 - `npm run lint` - ESLintでコードをチェック
-- `npm run type-check` - TypeScriptの型チェックを実行
+- `npm run tsc` - TypeScriptの型チェックを実行
 
 ## カスタマイズ
 

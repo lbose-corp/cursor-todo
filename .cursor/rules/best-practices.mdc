@@ -13,7 +13,7 @@ description: 開発全般のベストプラクティス
 
 ```bash
 # 1. TypeScript型チェック
-npm run type-check
+npm run tsc
 
 # 2. ESLint実行
 npm run lint

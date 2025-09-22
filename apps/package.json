@@ -9,6 +9,10 @@
     "start": "next start",
     "lint": "next lint",
     "tsc": "tsc --noEmit",
+    "test": "vitest",
+    "test:watch": "vitest --watch",
+    "test:coverage": "vitest --coverage",
+    "test:ui": "vitest --ui",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
@@ -18,29 +22,31 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.28.3",
-    "@babel/preset-env": "^7.28.3",
-    "@babel/preset-react": "^7.27.1",
-    "@babel/preset-typescript": "^7.27.1",
     "@storybook/addon-a11y": "^8.6.14",
     "@storybook/addon-essentials": "^8.6.14",
     "@storybook/nextjs": "^8.6.14",
     "@storybook/react-webpack5": "^8.6.14",
+    "@testing-library/jest-dom": "^6.8.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@vitest/ui": "^1.6.1",
     "autoprefixer": "^10.4.20",
-    "babel-loader": "^10.0.0",
     "css-loader": "^7.1.2",
     "eslint": "^9.15.0",
     "eslint-config-next": "^15.4.4",
     "eslint-plugin-storybook": "^0.10.2",
+    "jsdom": "^26.1.0",
     "postcss": "^8.4.49",
     "postcss-loader": "^8.1.1",
     "storybook": "^8.6.14",
     "style-loader": "^4.0.0",
     "tailwindcss": "^3.4.15",
     "ts-loader": "^9.5.4",
-    "typescript": "^5.7.2"
+    "type-check": "^0.4.0",
+    "typescript": "^5.7.2",
+    "vitest": "^1.6.1"
   }
 }
